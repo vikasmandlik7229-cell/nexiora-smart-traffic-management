@@ -65,20 +65,56 @@ cd backend
 python -m venv venv
 venv\Scripts\activate
 pip install -r requirements.txt
+copy .env.example .env
+python -m db.seed                       # creates local SQLite DB + demo accounts
 
 # Web app
 cd ..\web
-npm install
-copy .env.local.example .env.local   # already filled in on this machine - see "Demo accounts" below
+npm ci
+copy .env.local.example .env.local
 ```
 
-### Run the backend (one process does it all)
+The database and login accounts are created on each computer; no database or
+credentials are downloaded from GitHub. The seeded controller and driver
+accounts are listed under [Demo accounts](#demo-accounts).
+
+### Run the site without camera assets
+
+This mode runs the local API and web portal against the seeded SQLite database.
+It supports the public map and local login/dashboard, but does not run live
+camera detection or generate live J1 signal data. Start these in separate
+PowerShell terminals:
+
+```powershell
+# Terminal 1: local API
+cd backend
+venv\Scripts\activate
+python -m uvicorn api.server:app --host 127.0.0.1 --port 8000
+
+# Terminal 2: website
+cd web
+npm run dev
+```
+
+Open `http://localhost:5173`. The login accounts are listed under
+[Demo accounts](#demo-accounts).
+
+### Run the full backend (requires camera assets)
+
+The full pipeline runs as one process:
 ```powershell
 cd backend
 venv\Scripts\activate
 python main.py                               # shows the J1 video window
 python main.py --no-display                  # headless
 ```
+
+**Full camera pipeline assets are not included in this source repository.**
+The four J1 traffic videos and trained detector weights are excluded because
+of size and data/model licensing. A fresh clone must supply those assets before
+`python main.py` can run. See [Weights & data — not included](#weights--data--not-included)
+for details; the expected video paths and model paths are in `backend/config.py`.
+
 This single command starts: the J1 detection/signal/violation/accident/emergency-corridor pipeline,
 the simulated J2–J4 junctions, the local FastAPI server (port 8000), and the hourly peak-prediction loop.
 `emergency/authorised.py`'s RFID-validation listener and `accidents/manager.py`'s report/resolve
