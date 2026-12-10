@@ -1,0 +1,16 @@
+{
+  "t+5": {
+    "naive_mae": 2.2743917576961272,
+    "linear_regression_mae": 2.2562505680708864,
+    "random_forest_mae": 2.2421511935873775,
+    "bestModel": "random_forest",
+    "levelAccuracy": 0.860414597815293
+  },
+  "t+10": {
+    "naive_mae": 2.953637040714995,
+    "linear_regression_mae": 2.916431449435082,
+    "random_forest_mae": 2.8382905217649776,
+    "bestModel": "random_forest",
+    "levelAccuracy": 0.8242924528301887
+  }
+}

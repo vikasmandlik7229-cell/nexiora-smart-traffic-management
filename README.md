@@ -16,11 +16,10 @@ Runs fully locally — no cloud dependency, no deployment, no usage quota (migra
 local SQLite database + local JWT login in Phase 13; see `CLAUDE.md` for why).
 Full build log and phase-by-phase spec: see `CLAUDE.md`.
 
-> **This repository ships source code only.** Trained model weights, the UVH-26 training dataset, the
-> local SQLite database, captured video footage/evidence images, and `.env` secrets are all intentionally
-> excluded (see `.gitignore`) — they're either large binary artifacts, third-party dataset-licensed data,
-> or local runtime state, none of which belong in source control. See
-> [Weights & data — not included](#weights--data--not-included) for how to reproduce them.
+> This repository includes the project-trained vehicle detector, prediction models, and demo lane videos
+> through Git LFS. The UVH-26 training dataset, third-party emergency/plate weights, local SQLite database,
+> captured evidence images, and `.env` secrets are not included. Install Git LFS before cloning so the
+> bundled model and video assets are downloaded.
 
 ## What's real vs simulated
 
@@ -53,13 +52,17 @@ to `backend/api/server.py` (FastAPI, port 8000) over plain HTTP, polling a small
 (`/api/collection/{name}`, `/api/doc/{name}/{id}`) every 2 seconds to get the "live" feel Firestore's
 real-time listeners used to provide, plus a handful of named write endpoints and a local login
 (`/api/auth/login`, JWT-based) replacing Firebase Authentication. The same local server also serves the
-live video stream and evidence-image downloads — the only piece of this system not reachable from the
-public internet by design (traffic data stays on the demo PC, never uploaded anywhere).
+live video stream and evidence-image downloads. The demo input videos are also distributed in this
+public repository using Git LFS; live camera streams, evidence, and database contents stay local.
 
 ## Running everything
 
 ### One-time setup
 ```powershell
+# Install Git LFS before cloning (one time per computer), then fetch LFS assets:
+git lfs install
+git lfs pull
+
 # Backend runtime venv (CUDA PyTorch if you have an NVIDIA GPU, CPU fallback otherwise)
 cd backend
 python -m venv venv
@@ -109,11 +112,9 @@ python main.py                               # shows the J1 video window
 python main.py --no-display                  # headless
 ```
 
-**Full camera pipeline assets are not included in this source repository.**
-The four J1 traffic videos and trained detector weights are excluded because
-of size and data/model licensing. A fresh clone must supply those assets before
-`python main.py` can run. See [Weights & data — not included](#weights--data--not-included)
-for details; the expected video paths and model paths are in `backend/config.py`.
+The four J1 traffic videos and the trained vehicle detector are included through Git LFS.
+If they are missing after cloning, run `git lfs pull` from the repository root.
+The expected video and model paths are in `backend/config.py`.
 
 This single command starts: the J1 detection/signal/violation/accident/emergency-corridor pipeline,
 the simulated J2–J4 junctions, the local FastAPI server (port 8000), and the hourly peak-prediction loop.
@@ -193,13 +194,13 @@ the `true_count` column was never filled in, so that specific manual verificatio
 outstanding. Everything else in the table above comes from the UVH-26 validation set, which matches
 the model's training distribution by construction.
 
-## Weights & data — not included
+## Bundled assets and excluded data
 
-| What | Why it's excluded | How to get it |
+| What | Status | How to get it |
 |---|---|---|
-| `backend/data/models/*.pt` — fine-tuned YOLOv8n detector, emergency-vehicle classifier probe, plate detector | Trained binary weights don't belong in git; the emergency/plate models were adopted from a third-party repo and aren't mine to redistribute (see their `SOURCE.md` files) | Train your own with `backend/training/finetune_uvh26.py` on UVH-26, or point `config.MODEL_PATH` at a stock Ultralytics checkpoint |
+| `backend/data/models/vehicle_uvh26_v8n.pt`, training checkpoints, and `backend/prediction/models/` | Project-trained weights are stored with Git LFS; third-party emergency/plate weights are deliberately excluded | Git LFS downloads these files when cloning; run `git lfs pull` if they are missing |
 | `backend/training/uvh26_data/`, `uvh26_yolo/` — UVH-26 dataset (raw + YOLO-converted) | ~170 GB, third-party Indian-traffic dataset, not mine to redistribute | Download UVH-26 yourself and run the conversion scripts in `backend/training/` |
-| `backend/videos/*.mp4` — real junction footage | Large (~0.8 GB) and not needed to read the code | Supply your own 4 lane videos, or run against `config.MODEL_PATH`'s stock detector on any traffic clip |
+| `backend/videos/*.mp4` — demo lane footage | Distributed through Git LFS; replace these files with your own footage if needed | Downloaded by Git LFS; `backend/config.py` selects the four videos used by the live pipeline |
 | `backend/data/smart_traffic.db` | Generated at runtime, demo data only | `python -m db.seed` (re)creates it from scratch |
 | `backend/.env`, `web/.env.local` | Secrets/local config | Copy the `.example` files next to them and fill in your own keys |
 

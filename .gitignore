@@ -14,7 +14,7 @@ backend/data/smart_traffic.db
 backend/data/smart_traffic.db-wal
 backend/data/smart_traffic.db-shm
 
-# Trained model weights & classifier data - never published (see README)
+# ML artifacts are ignored by default; only explicitly permitted assets below are published.
 *.pt
 *.onnx
 *.npz
@@ -25,12 +25,46 @@ backend/training/runs/
 backend/prediction/models/
 backend/prediction/data/
 
+# Publish project-owned runtime assets and training checkpoints via Git LFS.
+!backend/data/models/
+backend/data/models/*
+!backend/data/models/vehicle_uvh26_v8n.pt
+!backend/data/models/emergency_cls/
+backend/data/models/emergency_cls/*
+!backend/data/models/emergency_cls/SOURCE.md
+!backend/data/models/plate_detector/
+backend/data/models/plate_detector/*
+!backend/data/models/plate_detector/SOURCE.md
+!backend/training/runs/
+backend/training/runs/*
+!backend/training/runs/smoke_test/
+backend/training/runs/smoke_test/*
+!backend/training/runs/smoke_test/weights/
+backend/training/runs/smoke_test/weights/*
+!backend/training/runs/smoke_test/weights/best.pt
+!backend/training/runs/smoke_test/weights/last.pt
+!backend/training/runs/uvh26_v8n_5cls/
+backend/training/runs/uvh26_v8n_5cls/*
+!backend/training/runs/uvh26_v8n_5cls/weights/
+backend/training/runs/uvh26_v8n_5cls/weights/*
+!backend/training/runs/uvh26_v8n_5cls/weights/best.pt
+!backend/training/runs/uvh26_v8n_5cls/weights/last.pt
+!backend/prediction/models/
+backend/prediction/models/*
+!backend/prediction/models/peak_model.joblib
+!backend/prediction/models/short_model.joblib
+!backend/prediction/models/peak_metrics.json
+!backend/prediction/models/short_metrics.json
+
 # Frame extracts from real footage used for manual verification/data-cleaning - not published
 backend/training/reports/count_check/
 backend/training/reports/label_check/
 
-# Real traffic footage, captured evidence images, generated reports - not published
+# Video files are published via LFS; captured evidence images and generated reports stay local.
 backend/videos/
+!backend/videos/
+backend/videos/*
+!backend/videos/*.mp4
 backend/data/violations_images/
 backend/data/accident_images/
 backend/reports/output/

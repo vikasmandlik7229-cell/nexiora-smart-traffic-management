@@ -1,0 +1,5 @@
+backend/videos/*.mp4 filter=lfs diff=lfs merge=lfs -text
+backend/data/models/vehicle_uvh26_v8n.pt filter=lfs diff=lfs merge=lfs -text
+backend/training/runs/smoke_test/weights/*.pt filter=lfs diff=lfs merge=lfs -text
+backend/training/runs/uvh26_v8n_5cls/weights/*.pt filter=lfs diff=lfs merge=lfs -text
+backend/prediction/models/*.joblib filter=lfs diff=lfs merge=lfs -text
